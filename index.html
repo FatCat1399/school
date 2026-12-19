@@ -1913,7 +1913,12 @@ $("vrDel").onclick=()=>{const P=selR();if(!P.length){flash("vlM","حدّد ال�
  if(!ask("vrd",$("vrDel"),"vlM","اضغط الزر مرة ثانية لحذف "+P.length+" تحويل"))return;D.refl=D.refl.filter(r=>!P.includes(r.id));P.forEach(i=>SELR.delete(i));save();buildVl();flash("vlM","✓ تم حذف "+P.length+" تحويل")};
 $("vlEP").onclick=()=>{$("vlInc").checked=$("vlInc2").checked;if(!vlPend().length){shToast($("vlInc2").checked?"لا يوجد طلاب مؤهلون للتحويل":"لا يوجد مؤهلون لم يُحوَّلوا بعد — فعّل «تضمين من سبق تحويله»",false);return}doRefAll($("vlEP"))};
 $("vlSP").onclick=()=>{const P=selR();if(!P.length){shToast("حدّد التحويلات المراد طباعتها من الجدول أولًا",false);return}VFBACK="vvl";openRefs(P)};
-$("vlRS").onclick=()=>{let L=selR();if(!L.length){const ids=new Set(vlStu().map(s=>String(s[0])));L=(D.refl||[]).filter(r=>ids.has(String(r.sid))).map(r=>r.id)}if(!L.length){flash("vlM","لا توجد تحويلات منفذة");return}openRefSheet(L)};
+$("vlRS").onclick=()=>{const S=selR();if(S.length){openRefSheet(S);return}const ids=new Set(vlStu().map(s=>String(s[0]))),A=(D.refl||[]).filter(r=>ids.has(String(r.sid)));if(!A.length){flash("vlM","لا توجد تحويلات منفذة");return}
+ const ct=r=>{const t=parseInt(String(r.id).slice(0,-3),36);return t>1.5e12&&t<4e12?t:0},mx=Math.max(...A.map(ct)),LB=mx?A.filter(r=>ct(r)>=mx-10*60e3):[],dt=$("vlDt").value||todayS(),LD=A.filter(r=>r.date===dt);
+ const O=[["b","آخر دفعة تحويل",LB,mx?"التحويلات التي نفّذتها آخر مرة":""],["d","تحويلات تاريخ "+hj(dt),LD,"حسب «تاريخ التحويل» أعلى الصفحة"],["a","كل التحويلات",A,"الجديدة والسابقة"]].filter(o=>o[2].length);
+ const ov=document.createElement("div");ov.className="pkov noprint";ov.style.cssText="position:fixed;inset:0;background:#0009;z-index:99;display:flex;align-items:center;justify-content:center;padding:16px";
+ ov.innerHTML=`<div style="background:var(--card);color:var(--tx);border-radius:14px;padding:14px;width:100%;max-width:380px"><div style="font-weight:800;margin-bottom:10px">📋 كشف المحولين — أي التحويلات؟</div>${O.map((o,i)=>`<button class="btn ${i?"sec":""}" data-k="${o[0]}" style="width:100%;margin-bottom:6px;text-align:start;display:block"><b>${o[1]}</b> (${(n=>n==1?"طالب واحد":n==2?"طالبان":n<=10?n+" طلاب":n+" طالبًا")(new Set(o[2].map(r=>String(r.sid))).size)})${o[3]?`<br><small style="opacity:.8">${o[3]}</small>`:""}</button>`).join("")}<p style="font-size:12px;color:var(--mut);margin:4px 0 8px">أو حدّد تحويلات معيّنة بعلامة ☑ في «سجل التحويلات» ثم اضغط الزر.</p><button class="btn sec" data-k="x" style="width:100%">إلغاء</button></div>`;
+ document.body.appendChild(ov);ov.onclick=e=>{const b=e.target.closest("[data-k]");if(e.target===ov||(b&&b.dataset.k=="x")){ov.remove();return}if(!b)return;const o=O.find(x=>x[0]==b.dataset.k);ov.remove();if(o)openRefSheet(o[2].map(r=>r.id))}};
 $("vlRP").onclick=()=>{const ids=new Set(vlStu().map(s=>String(s[0]))),L=(D.refl||[]).filter(r=>ids.has(String(r.sid))).map(r=>r.id);if(!L.length){flash("vlM","لا توجد تحويلات منفذة للطباعة");return}VFBACK="vvl";openRefs(L)};
 $("vlR").addEventListener("click",e=>{const o=e.target.closest("[data-o]"),x=e.target.closest("[data-x]");
  if(o){VFBACK="vvl";openRefs([o.dataset.o])}
@@ -2169,7 +2174,7 @@ function dbxAsk(md,remoteDate){const ov=document.createElement("div");ov.classNa
  $("dxC").onclick=()=>ov.remove();
  $("dxA").onclick=async()=>{ov.remove();try{const p=await dbxPull();dbxApply(p.o,p.rev||md.rev);DBX.last=new Date().toISOString();DBX.msg="";dbxStatus();shToast("تم تحميل نسخة Dropbox",true)}catch(e){DBX.msg="تعذّر تحميل النسخة";dbxStatus();shToast("تعذّر تحميل نسخة Dropbox",false)}};
  $("dxB").onclick=async()=>{ov.remove();try{D.dbxRev=md.rev;await dbxPush();DBX.last=new Date().toISOString();DBX.msg="";dbxStatus();shToast("تم رفع بيانات هذا الجهاز إلى Dropbox",true)}catch(e){DBX.msg="تعذّر الرفع";dbxStatus();shToast("تعذّر الرفع إلى Dropbox",false)}}}
-const BUILD="2026.12.19-2";
+const BUILD="2026.12.19-3";
 // ===== دمج ثلاثي للبيانات (الأساس + هذا الجهاز + Dropbox) =====
 const MG_META=["mod","savedAt","dbxRev","dbxAt","cloudAt"],MG_SOFT=["per","cur","sg2"];
 const mgEq=(a,b)=>a===b||JSON.stringify(a)===JSON.stringify(b);
