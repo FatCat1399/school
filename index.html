@@ -836,7 +836,7 @@ html #bn .bnBr{display:none!important}
  const R=document.documentElement.style,fx=()=>{const land=innerWidth>innerHeight,ph=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height),pw=land?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);let g=Math.round(ph-innerHeight);if(Math.abs(pw-innerWidth)>4||g<0||g>60)g=0;R.setProperty("--satmin","0px");R.setProperty("--bgap",g+"px");try{if(typeof hh=="function")hh();if(typeof setHH=="function")setHH()}catch(e){}};
  fx();addEventListener("resize",()=>setTimeout(fx,60));addEventListener("orientationchange",()=>setTimeout(fx,300));addEventListener("load",fx)}catch(e){}})();
 function errLog(){try{return JSON.parse(localStorage.getItem("err_log")||"[]")}catch(e){return[]}}function errAdd(m){try{const L=errLog();L.unshift({t:new Date().toLocaleString("en-GB"),m:String(m).slice(0,400)});localStorage.setItem("err_log",JSON.stringify(L.slice(0,15)))}catch(e){}}
-window.onerror=(m,s,l,c,er)=>{const info=(er&&er.stack?String(er.stack).split("\n").slice(0,2).join(" | "):"")||(s?String(s).slice(-40):"");errAdd(m+" (سطر "+l+(c?":"+c:"")+") "+info);if(/script error/i.test(String(m))||!l)return true;alert("خطأ: "+m+" (سطر "+l+")")};addEventListener("unhandledrejection",e=>{try{errAdd("Promise: "+((e.reason&&(e.reason.message||e.reason))||""))}catch(_){}});
+window.onerror=(m,s,l,c,er)=>{if(/ResizeObserver loop/i.test(String(m)))return true;const info=(er&&er.stack?String(er.stack).split("\n").slice(0,2).join(" | "):"")||(s?String(s).slice(-40):"");errAdd(m+" (سطر "+l+(c?":"+c:"")+") "+info);if(/script error|ResizeObserver loop/i.test(String(m))||!l)return true;alert("خطأ: "+m+" (سطر "+l+")")};addEventListener("unhandledrejection",e=>{try{errAdd("Promise: "+((e.reason&&(e.reason.message||e.reason))||""))}catch(_){}});
 // محرك حساب درجات المتابعة (يطابق قواعد ملف إكسل)
 (function (root) {
   const ST = {
@@ -2169,7 +2169,7 @@ function dbxAsk(md,remoteDate){const ov=document.createElement("div");ov.classNa
  $("dxC").onclick=()=>ov.remove();
  $("dxA").onclick=async()=>{ov.remove();try{const p=await dbxPull();dbxApply(p.o,p.rev||md.rev);DBX.last=new Date().toISOString();DBX.msg="";dbxStatus();shToast("تم تحميل نسخة Dropbox",true)}catch(e){DBX.msg="تعذّر تحميل النسخة";dbxStatus();shToast("تعذّر تحميل نسخة Dropbox",false)}};
  $("dxB").onclick=async()=>{ov.remove();try{D.dbxRev=md.rev;await dbxPush();DBX.last=new Date().toISOString();DBX.msg="";dbxStatus();shToast("تم رفع بيانات هذا الجهاز إلى Dropbox",true)}catch(e){DBX.msg="تعذّر الرفع";dbxStatus();shToast("تعذّر الرفع إلى Dropbox",false)}}}
-const BUILD="2026.12.19-1";
+const BUILD="2026.12.19-2";
 // ===== دمج ثلاثي للبيانات (الأساس + هذا الجهاز + Dropbox) =====
 const MG_META=["mod","savedAt","dbxRev","dbxAt","cloudAt"],MG_SOFT=["per","cur","sg2"];
 const mgEq=(a,b)=>a===b||JSON.stringify(a)===JSON.stringify(b);
