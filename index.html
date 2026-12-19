@@ -1965,7 +1965,8 @@ const rsCols=()=>[["absent","غياب"],["late","تأخر"],...STK().map(k=>[k,C
 const refCt=r=>{const t=parseInt(String(r.id).slice(0,-3),36);return t>1.5e12&&t<4e12?t:0};
 function refBatches(){const A=(D.refl||[]).slice().sort((a,b)=>String(a.date||"").localeCompare(String(b.date||""))||refCt(a)-refCt(b)),M=new Map();let n=0,lk=null,lt=0;
  for(const r of A){const t=refCt(r),k=t?null:"d:"+r.date;let nw;if(t)nw=!(lt&&t-lt<=10*60e3&&lk===null);else nw=k!==lk;if(nw)n++;M.set(r.id,n);lk=t?null:k;lt=t||0}return M}
-function refSheetHTML(Rs){const I=repInfo(),C=rsCols(),gs=I.glist||[],gn=gs.length==1?gs[0]:(gs.includes(I.gsel)?I.gsel:"");
+function rsGuide(Rs){const I=repInfo(),gs=I.glist||[];if(!gs.length)return"";const c={};Rs.forEach(R=>{if(R.gd&&gs.includes(R.gd))c[R.gd]=(c[R.gd]||0)+1});const t=Object.keys(c).sort((a,b)=>c[b]-c[a])[0],sv=(D.info||{}).rsGd;return gs.includes(sv)?sv:t||(gs.includes(I.gsel)?I.gsel:gs[0])}
+function refSheetHTML(Rs){const I=repInfo(),C=rsCols(),gn=rsGuide(Rs);
  const secs=[...new Set(Rs.map(R=>{const s=stuBy(R.sid),sc=s&&secOf(s[2]);return sc?(sc.sub||I.subject)+(sc.stage?" "+sc.stage:"")+" / "+sc.name:(s&&s[2])||""}))].filter(Boolean);
  const ds=[...new Set(Rs.map(R=>hj(R.date)))],BN=refBatches(),bs=[...new Set(Rs.map(R=>BN.get(R.id)).filter(Boolean))].sort((a,b)=>a-b),nsT=bs.length<=3?bs.join("، "):bs[0]+" – "+bs[bs.length-1];
  const sig=D.sig?`<img src="${D.sig}" alt="">`:"";
@@ -1980,7 +1981,7 @@ function refSheetHTML(Rs){const I=repInfo(),C=rsCols(),gs=I.glist||[],gn=gs.leng
  <div class="vff rsf"><div>معلم المادة<br><b>${esc(I.teacher||"")}</b><br>${sig}</div><div>وكيل شؤون الطلاب<br><b>${esc(I.dep2||"")}</b><br>التوقيع: ..................</div><div>الموجه الطلابي<br><b>${esc(gn)}</b><br>التوقيع: ..................</div></div></div><div class="lhF">${stubH()}</div></div>`}
 
 function openRefs(ids){VFSH=null;VFIDS=ids.length>1?ids:null;VFID=ids[0];go("vvf",ids.length>1?"نماذج التحويل ("+ids.length+")":"نموذج التحويل")}
-function buildVf(){$("vfHw").style.display="";$("vfRS").style.display=VFSH?"none":"";if(VFSH){const Rs=VFSH.map(i=>findRef(i)).filter(r=>r&&stuBy(r.sid));["vfDw","vfGw","exVf"].forEach(i=>$(i).style.display="none");$("vfP").textContent="🖨 طباعة";$("vfB").innerHTML=Rs.length?`<div class="vfpg rsh" data-sn="كشف المحولين">${refSheetHTML(Rs)}</div>`:"<p style='padding:12px'>لا توجد تحويلات.</p>";return}
+function buildVf(){$("vfHw").style.display="";$("vfRS").style.display=VFSH?"none":"";if(VFSH){const Rs=VFSH.map(i=>findRef(i)).filter(r=>r&&stuBy(r.sid));["vfDw","vfGw","exVf"].forEach(i=>$(i).style.display="none");{const gs=repInfo().glist||[];if(gs.length>1&&Rs.length){const g=rsGuide(Rs);$("vfGw").style.display="";$("vfG").innerHTML=gs.map(x=>`<option ${x===g?"selected":""}>${esc(x)}</option>`).join("")}}$("vfP").textContent="🖨 طباعة";$("vfB").innerHTML=Rs.length?`<div class="vfpg rsh" data-sn="كشف المحولين">${refSheetHTML(Rs)}</div>`:"<p style='padding:12px'>لا توجد تحويلات.</p>";return}
  const ids=VFIDS||[VFID],Rs=ids.map(i=>findRef(i)).filter(r=>r&&stuBy(r.sid));
  if(!Rs.length){$("vfB").innerHTML="<p style='padding:12px'>التحويل أو الطالب غير موجود.</p>";$("vfGw").style.display="none";return}
  const I=repInfo(),gs=I.glist,R0=Rs[0],gn=gs.length==1?gs[0]:(gs.includes(R0.gd)?R0.gd:(gs.includes(I.gsel)?I.gsel:""));
@@ -1989,7 +1990,7 @@ function buildVf(){$("vfHw").style.display="";$("vfRS").style.display=VFSH?"none
  $("vfP").textContent=Rs.length>1?"🖨 طباعة ("+Rs.length+" نموذج)":"🖨 طباعة";
  $("exVf").style.display=Rs.length>1?"":"none";$("vfB").innerHTML=Rs.map(R=>`<div class="vfpg" data-sn="${esc((stuBy(R.sid)||[])[1]||"")}">${refHTML(R)}</div>`).join("")}
 $("vfD").onchange=()=>{const R=findRef(VFID);if(R&&$("vfD").value){R.date=$("vfD").value;save();buildVf()}};
-$("vfG").onchange=()=>{const R=findRef(VFID);if(R){R.gd=$("vfG").value;save();buildVf()}};
+$("vfG").onchange=()=>{if(VFSH){D.info=D.info||{};D.info.rsGd=$("vfG").value;save();buildVf();return}const R=findRef(VFID);if(R){R.gd=$("vfG").value;save();buildVf()}};
 $("vfP").onclick=()=>{$("pgst").textContent="@media print{@page{size:A4 "+(VFSH?"landscape":"portrait")+";margin:8mm}}";window.print()};
 // ---------- شاشة الطلاب ----------
 let UID=null;
@@ -2185,7 +2186,7 @@ function dbxAsk(md,remoteDate){const ov=document.createElement("div");ov.classNa
  $("dxC").onclick=()=>ov.remove();
  $("dxA").onclick=async()=>{ov.remove();try{const p=await dbxPull();dbxApply(p.o,p.rev||md.rev);DBX.last=new Date().toISOString();DBX.msg="";dbxStatus();shToast("تم تحميل نسخة Dropbox",true)}catch(e){DBX.msg="تعذّر تحميل النسخة";dbxStatus();shToast("تعذّر تحميل نسخة Dropbox",false)}};
  $("dxB").onclick=async()=>{ov.remove();try{D.dbxRev=md.rev;await dbxPush();DBX.last=new Date().toISOString();DBX.msg="";dbxStatus();shToast("تم رفع بيانات هذا الجهاز إلى Dropbox",true)}catch(e){DBX.msg="تعذّر الرفع";dbxStatus();shToast("تعذّر الرفع إلى Dropbox",false)}}}
-const BUILD="2026.12.19-6";
+const BUILD="2026.12.19-7";
 // ===== دمج ثلاثي للبيانات (الأساس + هذا الجهاز + Dropbox) =====
 const MG_META=["mod","savedAt","dbxRev","dbxAt","cloudAt"],MG_SOFT=["per","cur","sg2"];
 const mgEq=(a,b)=>a===b||JSON.stringify(a)===JSON.stringify(b);
