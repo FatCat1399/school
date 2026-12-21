@@ -1511,7 +1511,7 @@ const INFO_DEF={edu:"",school:"",year:"1448",term:"الأول",manager:"",teache
 const SINGLE=()=>(D.info&&D.info.rtype)=="1";
 const PERS=()=>SINGLE()?[1,2].slice(0,1):[1,2];
 function repInfo(){const u=Object.assign({},INFO_DEF,D.info||{}),sb=(u.subs||[]).filter(x=>x&&x.trim());
- return Object.assign({},u,{nation:"المملكة العربية السعودية",ministry:"وزارة التعليم",admin:"الإدارة العامة لتعليم "+u.edu,office:"",school:/^مدرسة/.test(u.school)?u.school:"مدرسة "+u.school,term:/^الفصل/.test(u.term)?u.term:"الفصل الدراسي "+u.term,subject:sb[0]||"",guides:(()=>{const l=[u.guide1,u.guide2,u.guide3].map(x=>(x||"").trim()).filter(Boolean);return l.includes(u.gsel)?u.gsel:l.join(" ، ")})(),glist:[u.guide1,u.guide2,u.guide3].map(x=>(x||"").trim()).filter(Boolean)})}
+ return Object.assign({},u,{nation:"المملكة العربية السعودية",ministry:"وزارة التعليم",admin:"الإدارة العامة لتعليم "+u.edu,office:"",school:/^مدرسة/.test(u.school)?u.school:"مدرسة "+u.school,term:TERMN(u.term),subject:sb[0]||"",guides:(()=>{const l=[u.guide1,u.guide2,u.guide3].map(x=>(x||"").trim()).filter(Boolean);return l.includes(u.gsel)?u.gsel:l.join(" ، ")})(),glist:[u.guide1,u.guide2,u.guide3].map(x=>(x||"").trim()).filter(Boolean)})}
 
 
 function stuChart(r,cfg,q){const K0=SCX(SCU())?CALC.slice():["part","act","proj","hw","port","qt","qp"],L0=K0.map(k=>(DOM(k)||{}).n?(DOM(k).s||DOM(k).n):LB(k,"chart")),keys=K0.filter(VIS),lab=L0.filter((x,i)=>VIS(K0[i]));
@@ -1975,7 +1975,7 @@ function refSheetHTML(Rs){const I=repInfo(),C=rsCols(),gn=rsGuide(Rs);
  const rows=[...G.values()].map((g,i)=>{const s=g.s,K=g.K;return `<tr><td>${i+1}</td><td>${esc(s[0])}</td><td class="rsn">${esc(s[1])}${g.n>1?` <small class="rsc">(${g.n} تحويلات)</small>`:""}</td>${C.map(c=>`<td class="rsk">${K.has(c[0])?"✓":""}</td>`).join("")}<td></td><td></td><td></td></tr>`}).join("");
  return `<div class="lh"><div class="lhH">${LHS(I)}<div class="lhL"><div><span>الرقم:</span> ..........</div><div><span>التاريخ:</span> ${HDATE(Rs[0].date)||"&nbsp;&nbsp;/&nbsp;&nbsp;/&nbsp;&nbsp;14هـ"}</div><div><span>المرفقات:</span> ..........</div></div></div>
  <div class="lhB"><div class="lhT"><div>كشف تحويل طلاب لوكيل شؤون الطلاب والموجه الطلابي</div></div>
- <table class="vft rsi"><tr><th>العام الدراسي</th><td>${esc(I.year)}</td><th>الفصل الدراسي</th><td>${esc(I.term)}</td><th>وكيل شؤون الطلاب</th><td>${esc(I.dep2||"")}</td></tr>
+ <table class="vft rsi"><tr><th>العام الدراسي</th><td>${esc(I.year)}</td><th>الفترة الدراسية</th><td>${esc(I.term)}</td><th>وكيل شؤون الطلاب</th><td>${esc(I.dep2||"")}</td></tr>
  <tr><th>المادة والفصل</th><td>${esc(secs.join("، "))}</td><th>تاريخ التحويل</th><td>${esc(ds.join("، "))}</td><th>الموجه الطلابي</th><td>${esc(gn)}</td></tr>
  <tr><th>معلم المادة</th><td>${esc(I.teacher||"")}</td><th>رقم التحويل</th><td>${esc(nsT)}</td><th>عدد الطلاب</th><td>${new Set(Rs.map(R=>String(R.sid))).size}</td></tr></table>
  <table class="vft rst"><thead><tr><th>م</th><th>رقم الطالب</th><th>اسم الطالب</th>${C.map(c=>`<th class="rsh">${esc(c[1])}</th>`).join("")}<th class="rsa">الإجراء المتخذ<br><small>( خاص بوكيل شؤون الطلاب )</small></th><th class="rsa">الإجراء المتخذ<br><small>( خاص بالموجه الطلابي )</small></th><th class="rsm">ملاحظات</th></tr></thead><tbody>${rows}</tbody></table>
@@ -2205,7 +2205,7 @@ function dbxAsk(md,remoteDate){const ov=document.createElement("div");ov.classNa
  $("dxC").onclick=()=>ov.remove();
  $("dxA").onclick=async()=>{ov.remove();try{const p=await dbxPull();dbxApply(p.o,p.rev||md.rev);DBX.last=new Date().toISOString();DBX.msg="";dbxStatus();shToast("تم تحميل نسخة Dropbox",true)}catch(e){DBX.msg="تعذّر تحميل النسخة";dbxStatus();shToast("تعذّر تحميل نسخة Dropbox",false)}};
  $("dxB").onclick=async()=>{ov.remove();try{D.dbxRev=md.rev;await dbxPush();DBX.last=new Date().toISOString();DBX.msg="";dbxStatus();shToast("تم رفع بيانات هذا الجهاز إلى Dropbox",true)}catch(e){DBX.msg="تعذّر الرفع";dbxStatus();shToast("تعذّر الرفع إلى Dropbox",false)}}}
-const BUILD="2026.12.19-10";
+const BUILD="2026.12.21-2";
 // ===== دمج ثلاثي للبيانات (الأساس + هذا الجهاز + Dropbox) =====
 const MG_META=["mod","savedAt","dbxRev","dbxAt","cloudAt"],MG_SOFT=["per","cur","sg2"];
 const mgEq=(a,b)=>a===b||JSON.stringify(a)===JSON.stringify(b);
@@ -2447,7 +2447,9 @@ function applyType(){const s=SINGLE();
  mk("per",["2"]);mk("rper",["2","3","4"]);
  $("per").options[0].textContent=s?"كامل الترم":"الفترة الأولى";$("rper").options[0].textContent=s?"كامل الترم":"الفترة الأولى";
  if(s&&D.per!=1){D.per=1;$("per").value="1"}}
-const INFO_F=[["edu","إدارة التعليم"],["school","المدرسة"],["year","العام الدراسي"],["term","الفصل الدراسي"],["manager","مدير المدرسة"],["teacher","معلم المادة"],["dep2","وكيل شؤون الطلاب"],["guide1","الموجه الطلابي"],["guide2","الموجه الطلابي"],["guide3","الموجه الطلابي"]];
+// اسم الفترة الدراسية: يقبل «الأول» أو «الفصل الدراسي الأول» أو «الفترة الدراسية الأولى» ويوحّدها
+const TERMN=t=>{t=String(t||"").trim();if(!t)return"";let o=t.replace(/^(الفصل الدراسي|الفترة الدراسية|الفصل|الفترة|الترم)\s*/,"").trim();const F={"الأول":"الأولى","الاول":"الأولى","الثاني":"الثانية","الثالث":"الثالثة","1":"الأولى","2":"الثانية","3":"الثالثة","١":"الأولى","٢":"الثانية","٣":"الثالثة"};o=F[o]||o;return o?"الفترة الدراسية "+o:"الفترة الدراسية"};
+const INFO_F=[["edu","إدارة التعليم"],["school","المدرسة"],["year","العام الدراسي"],["term","الفترة الدراسية (الفصل الدراسي)"],["manager","مدير المدرسة"],["teacher","معلم المادة"],["dep2","وكيل شؤون الطلاب"],["guide1","الموجه الطلابي"],["guide2","الموجه الطلابي"],["guide3","الموجه الطلابي"]];
 function buildSig(){$("fSig").innerHTML=`<div class="fc"><div class="bt">توقيع المعلم</div><p class="hnote" style="text-align:right;margin:0 0 8px">يظهر تلقائياً في خانة «معلم المادة» أسفل كل تقرير وسجل.</p><div id="sigPrev" style="min-height:70px;border:1.5px dashed var(--ln);border-radius:10px;display:flex;align-items:center;justify-content:center;background:#fff;margin-bottom:8px;color:#888;font-size:13px"></div><div class="row"><button class="btn" id="sigPick" style="flex:1">📷 إدراج صورة</button><button class="btn" id="sigDraw" style="flex:1">✍️ رسم التوقيع</button></div><button class="btn sec" id="sigDel" style="width:100%;margin-top:6px">حذف التوقيع</button><input type="file" id="sigFile" accept="image/*" style="display:none"></div>`;
  sigShow();$("sigPick").onclick=()=>$("sigFile").click();$("sigDraw").onclick=sigOpen;
  $("sigDel").onclick=()=>{delete D.sig;save();sigShow()};
